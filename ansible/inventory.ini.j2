@@ -1,8 +1,8 @@
 [builder]
-builder ansible_host=${BUILDER_IP} ansible_user=ubuntu
+builder ansible_host=${BUILDER_IP} ansible_user=${VM_USER} ansible_ssh_private_key_file=${SSH_KEY_PATH}
 
 [deployer]
-deployer ansible_host=${DEPLOYER_IP} ansible_user=ubuntu
+deployer ansible_host=${DEPLOYER_IP} ansible_user=${VM_USER} ansible_ssh_private_key_file=${SSH_KEY_PATH}
 
 [all:vars]
-ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+ansible_ssh_common_args='-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
