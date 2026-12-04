@@ -1,42 +1,41 @@
 ---
 - name: Install docker
-  become: true
-  block:
-    - name: Install docker packages
-      apt:
-        name:
-          - docker.io
-          - python3-docker
-        state: present
-        update_cache: true
-    - name: Start docker
-      systemd:
-        name: docker
-        state: started
-        enabled: true
+  apt:
+    name:
+      - docker.io
+      - python3-docker
+    state: present
+    update_cache: true
+
+- name: Start docker
+  systemd:
+    name: docker
+    state: started
+    enabled: true
 
 - name: Create build dir
   file:
     path: /opt/app
     state: directory
+    owner: user1
+    group: user1
     mode: "0755"
 
 - name: Copy app sources
-  synchronize:
+  copy:
     src: "{{ playbook_dir }}/../../app/"
     dest: /opt/app/
-    delete: true
-    recursive: true
+    owner: user1
+    group: user1
+    mode: "0755"
 
 - name: Build war in maven container
-  become: true
   command: >
     docker run --rm
     -v /opt/app:/app
     -w /app
     maven:3.9-eclipse-temurin-17
     mvn -q clean package
-  register: build_result
   changed_when: true
 
 - name: Find war artifact
@@ -48,4 +47,16 @@
 - name: Assert war exists
   assert:
     that: war_files.matched > 0
-    fail_msg: "War artifact is not exist"
+    fail_msg: "Сборка не дала war-артефакт"
+
+- name: Publish war at fixed path
+  copy:
+    src: "{{ war_files.files[0].path }}"
+    dest: /opt/app/app.war
+    remote_src: true
+
+- name: Clean target
+  file:
+    path: /opt/app/target
+    state: absent
+  when: war_files.matched > 0
