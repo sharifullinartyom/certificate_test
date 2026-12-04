@@ -9,7 +9,9 @@ terraform {
   }
 
   backend "s3" {
-    endpoint                    = "storage.yandexcloud.net"
+    endpoints = {
+      s3 = "https://storage.yandexcloud.net"
+    }
     bucket                      = "my-tf-state-bucket"
     key                         = "jenkins/vms.tfstate"
     region                      = "ru-central1"
@@ -20,8 +22,8 @@ terraform {
 }
 
 provider "yandex" {
-  token     = var.yc_token
-  cloud_id  = var.yc_cloud_id
-  folder_id = var.yc_folder_id
-  zone      = var.zone
+  service_account_key_file = var.yc_sa_key_file
+  cloud_id                 = var.yc_cloud_id
+  folder_id                = var.yc_folder_id
+  zone                     = var.zone
 }

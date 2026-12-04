@@ -1,22 +1,25 @@
-variable "yc_token" {
+variable "yc_sa_key_file" {
   type      = string
   sensitive = true
-  default   = null
 }
 
 variable "yc_cloud_id" {
-  type = string
+  type      = string
+  sensitive = true
 }
 
 variable "yc_folder_id" {
-  type = string
-}
-
-variable "ssh_public_key" {
-  type        = string
+  type      = string
+  sensitive = true
 }
 
 variable "zone" {
   type    = string
   default = "ru-central1-d"
 }
+
+variable "ssh_public_key" {
+  type      = string
+  sensitive = true
+}
+

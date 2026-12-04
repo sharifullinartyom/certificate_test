@@ -71,7 +71,19 @@ resource "yandex_compute_instance" "vms" {
   }
 
   metadata = {
-    ssh-keys = "ubuntu:${var.ssh_public_key}"
+    user-data = <<-CLOUD_INIT
+      #cloud-config
+      datasource:
+        Ec2:
+          strict_id: false
+      users:
+        - name: user1
+          groups: sudo
+          shell: /bin/bash
+          sudo: 'ALL=(ALL) NOPASSWD:ALL'
+          ssh_authorized_keys:
+            - ${var.ssh_public_key}
+    CLOUD_INIT
   }
 }
 
