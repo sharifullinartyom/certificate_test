@@ -15,6 +15,12 @@ locals {
       disk   = 15
     }
   }
+
+  sg_ids = {
+    builder  = [yandex_vpc_security_group.vms.id]
+    deployer = [yandex_vpc_security_group.vms.id, yandex_vpc_security_group.deployer_web.id]
+  }
+
 }
 
 resource "yandex_vpc_network" "main" {
@@ -45,6 +51,18 @@ resource "yandex_vpc_security_group" "vms" {
   }
 }
 
+resource "yandex_vpc_security_group" "deployer_web" {
+  name       = "deployer-web-sg"
+  network_id = yandex_vpc_network.main.id
+
+  ingress {
+    protocol       = "TCP"
+    description    = "Tomcat"
+    port           = 8080
+    v4_cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
 resource "yandex_compute_instance" "vms" {
   for_each    = local.vms
   name        = each.key
@@ -67,7 +85,7 @@ resource "yandex_compute_instance" "vms" {
   network_interface {
     subnet_id          = yandex_vpc_subnet.main.id
     nat                = true
-    security_group_ids = [yandex_vpc_security_group.vms.id]
+    security_group_ids = local.sg_ids[each.key]
   }
 
   metadata = {
