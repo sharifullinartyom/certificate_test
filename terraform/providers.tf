@@ -12,7 +12,7 @@ terraform {
     endpoints = {
       s3 = "https://storage.yandexcloud.net"
     }
-    bucket                      = "my-tf-state-bucket"
+    bucket                      = "cloud-drizzle-326-tfstate"
     key                         = "jenkins/vms.tfstate"
     region                      = "ru-central1"
     skip_credentials_validation = true
