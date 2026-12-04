@@ -1,6 +1,7 @@
 ---
 - name: Deploy war to tomcat on deployer
   hosts: deployer
+  become: true
   gather_facts: false
   pre_tasks:
     - name: Wait for SSH to come up
