@@ -1,0 +1,47 @@
+---
+- name: Install docker
+  become: true
+  block:
+    - name: Install docker packages
+      apt:
+        name:
+          - docker.io
+          - python3-docker
+        state: present
+        update_cache: true
+    - name: Start docker
+      systemd:
+        name: docker
+        state: started
+        enabled: true
+
+- name: Create deploy dir
+  file:
+    path: /opt/app
+    state: directory
+    mode: "0755"
+
+- name: Fetch war from builder
+  fetch:
+    src: "{{ hostvars['builder'].war_files.files[0].path }}"
+    dest: /tmp/war/
+    flat: true
+
+- name: Copy war to deployer
+  copy:
+    src: "/tmp/war/{{ hostvars['builder'].war_files.files[0].path | basename }}"
+    dest: /opt/app/app.war
+    mode: "0644"
+
+- name: Run tomcat9 container
+  become: true
+  docker_container:
+    name: tomcat9
+    image: tomcat:9.0-jdk17
+    state: started
+    restart_policy: unless-stopped
+    recreate: true
+    published_ports:
+      - "8080:8080"
+    volumes:
+      - /opt/app/app.war:/usr/local/tomcat/webapps/app.war:ro

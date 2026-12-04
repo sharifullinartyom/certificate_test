@@ -1,0 +1,7 @@
+---
+- name: Deploy war to tomcat on deployer
+  hosts: deployer
+  gather_facts: false
+  serial: 1
+  roles:
+    - deploy_app

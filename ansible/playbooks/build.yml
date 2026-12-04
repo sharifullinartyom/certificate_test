@@ -1,0 +1,6 @@
+---
+- name: Build java app on builder
+  hosts: builder
+  gather_facts: false
+  roles:
+    - build_app

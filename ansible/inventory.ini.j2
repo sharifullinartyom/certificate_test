@@ -1,0 +1,8 @@
+[builder]
+builder ansible_host=${BUILDER_IP} ansible_user=ubuntu
+
+[deployer]
+deployer ansible_host=${DEPLOYER_IP} ansible_user=ubuntu
+
+[all:vars]
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'
